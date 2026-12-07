@@ -14628,5 +14628,315 @@
     "title": "How Intentful uses dots to make more time for growth",
     "source": "OpenAI News",
     "first_seen": "2026-11-30T21:50:52.808618+00:00"
+  },
+  "https://openai.com/index/joint-statement-recent-advances-cryptography": {
+    "title": "Joint statement from OpenAI and Anthropic on recent advances in cryptography",
+    "source": "OpenAI News",
+    "first_seen": "2026-12-07T22:20:46.457551+00:00"
+  },
+  "https://openai.com/index/expanding-ai-access-california-government": {
+    "title": "Expanding AI access for California’s public servants",
+    "source": "OpenAI News",
+    "first_seen": "2026-12-07T22:20:46.457551+00:00"
+  },
+  "https://openai.com/business/customer-stories/sierra-internal-ai-codex": {
+    "title": "Sierra completes 3 months of work in 2 days with Codex",
+    "source": "OpenAI News",
+    "first_seen": "2026-12-07T22:20:46.457551+00:00"
+  },
+  "https://openai.com/index/how-we-measure-alignment": {
+    "title": "How we measure alignment",
+    "source": "OpenAI News",
+    "first_seen": "2026-12-07T22:20:46.457551+00:00"
+  },
+  "https://openai.com/business/customer-stories/intuit": {
+    "title": "Intuit and OpenAI build NightFalcon to secure complex workflows",
+    "source": "OpenAI News",
+    "first_seen": "2026-12-07T22:20:46.457551+00:00"
+  },
+  "https://openai.com/business/customer-stories/pillsbury": {
+    "title": "Pillsbury is rethinking access to its collective legal knowledge",
+    "source": "OpenAI News",
+    "first_seen": "2026-12-07T22:20:46.457551+00:00"
+  },
+  "https://openai.com/index/the-demand-for-frontier-intelligence": {
+    "title": "The demand for frontier intelligence",
+    "source": "OpenAI News",
+    "first_seen": "2026-12-07T22:20:46.457551+00:00"
+  },
+  "https://openai.com/business/customer-stories/leave-a-nest": {
+    "title": "How Leave a Nest’s CIO caught an outdated slide with his dot",
+    "source": "OpenAI News",
+    "first_seen": "2026-12-07T22:20:46.457551+00:00"
+  },
+  "https://openai.com/index/expanding-our-salesforce-partnership": {
+    "title": "OpenAI and Salesforce expand partnership to bring Salesforce workflows to ChatGPT and dots",
+    "source": "OpenAI News",
+    "first_seen": "2026-12-07T22:20:46.457551+00:00"
+  },
+  "https://openai.com/index/joint-statement-post-quantum-cryptography": {
+    "title": "Joint statement on transition to post-quantum cryptography",
+    "source": "OpenAI News",
+    "first_seen": "2026-12-07T22:20:46.457551+00:00"
+  },
+  "https://openai.com/business/customer-stories/godaddy": {
+    "title": "How GoDaddy brings OpenAI Daybreak into everyday security work",
+    "source": "OpenAI News",
+    "first_seen": "2026-12-07T22:20:46.457551+00:00"
+  },
+  "https://openai.com/business/customer-stories/momentic": {
+    "title": "Momentic builds software tests that adapt as products change",
+    "source": "OpenAI News",
+    "first_seen": "2026-12-07T22:20:46.457551+00:00"
+  },
+  "https://openai.com/index/bringing-dots-to-more-people-in-chatgpt": {
+    "title": "Bringing dots to more people in ChatGPT",
+    "source": "OpenAI News",
+    "first_seen": "2026-12-07T22:20:46.457551+00:00"
+  },
+  "https://openai.com/index/openai-aws-reinvent-2026": {
+    "title": "OpenAI and AWS expand partnership at re:Invent",
+    "source": "OpenAI News",
+    "first_seen": "2026-12-07T22:20:46.457551+00:00"
+  },
+  "https://huggingface.co/blog/harness-adapters-for-all": {
+    "title": "Harness Adapters for All, Now!",
+    "source": "Hugging Face Blog",
+    "first_seen": "2026-12-07T22:20:46.457551+00:00"
+  },
+  "https://huggingface.co/blog/MultiverseComputingCAI/ash-a-compact-robot-model": {
+    "title": "Ash: a leading Physical AI model built for the edge",
+    "source": "Hugging Face Blog",
+    "first_seen": "2026-12-07T22:20:46.457551+00:00"
+  },
+  "https://huggingface.co/blog/qwen4": {
+    "title": "Welcome Qwen 4: Cutting-edge intelligence on-device",
+    "source": "Hugging Face Blog",
+    "first_seen": "2026-12-07T22:20:46.457551+00:00"
+  },
+  "https://huggingface.co/blog/allenai/molmo3": {
+    "title": "Molmo 3: Bringing 3D understanding and grounding to an open vision-language model",
+    "source": "Hugging Face Blog",
+    "first_seen": "2026-12-07T22:20:46.457551+00:00"
+  },
+  "https://huggingface.co/blog/qvac/visionpsy2-blog": {
+    "title": "VisionPsy2: Pushing the Sub-1B Frontier for On-Device VLMs",
+    "source": "Hugging Face Blog",
+    "first_seen": "2026-12-07T22:20:46.457551+00:00"
+  },
+  "https://huggingface.co/blog/ServiceNow-AI/eva-bench-goes-multilingual": {
+    "title": "EVA-Bench Goes Multilingual: What English Scores Don't Tell You",
+    "source": "Hugging Face Blog",
+    "first_seen": "2026-12-07T22:20:46.457551+00:00"
+  },
+  "https://huggingface.co/blog/voice-code-bench": {
+    "title": "Voice Code Bench joins the Open ASR Leaderboard",
+    "source": "Hugging Face Blog",
+    "first_seen": "2026-12-07T22:20:46.457551+00:00"
+  },
+  "https://huggingface.co/blog/ibm-research/cuga-lessons-from-vakra": {
+    "title": "Harness Engineering Through Configuration: What VAKRA Taught CUGA",
+    "source": "Hugging Face Blog",
+    "first_seen": "2026-12-07T22:20:46.457551+00:00"
+  },
+  "https://huggingface.co/blog/huggingface/state-of-os-hf-fall-2026": {
+    "title": "State of Open Source on Hugging Face: Fall 2026",
+    "source": "Hugging Face Blog",
+    "first_seen": "2026-12-07T22:20:46.457551+00:00"
+  },
+  "https://huggingface.co/blog/agent-evals-on-the-hub": {
+    "title": "Evaluating agents entirely on the Hub",
+    "source": "Hugging Face Blog",
+    "first_seen": "2026-12-07T22:20:46.457551+00:00"
+  },
+  "https://bair.berkeley.edu/blog/2026/12/05/fantasticml": {
+    "title": "Fantastic ML Discoveries and Where to Find Them",
+    "source": "Berkeley AI Research (BAIR)",
+    "first_seen": "2026-12-07T22:20:46.457551+00:00"
+  },
+  "https://bair.berkeley.edu/blog/2026/12/04/bair-at-neurips-2026": {
+    "title": "BAIR at NeurIPS 2026",
+    "source": "Berkeley AI Research (BAIR)",
+    "first_seen": "2026-12-07T22:20:46.457551+00:00"
+  },
+  "https://bair.berkeley.edu/blog/2026/12/03/fcs2": {
+    "title": "Delete the Paper, Beat the Authors: Introducing FrontierCS 2",
+    "source": "Berkeley AI Research (BAIR)",
+    "first_seen": "2026-12-07T22:20:46.457551+00:00"
+  },
+  "https://bair.berkeley.edu/blog/2026/12/02/peel": {
+    "title": "How to Peel with a Knife: Aligning Fine-Grained Manipulation with Human Preference",
+    "source": "Berkeley AI Research (BAIR)",
+    "first_seen": "2026-12-07T22:20:46.457551+00:00"
+  },
+  "https://bair.berkeley.edu/blog/2026/11/09/bair-at-corl-2026": {
+    "title": "BAIR at CoRL 2026",
+    "source": "Berkeley AI Research (BAIR)",
+    "first_seen": "2026-12-07T22:20:46.457551+00:00"
+  },
+  "https://bair.berkeley.edu/blog/2026/07/29/cuda-to-mlx-k-search": {
+    "title": "From CUDA to MLX: How K-Search Brings Decades of Kernel Expertise to Apple Silicon",
+    "source": "Berkeley AI Research (BAIR)",
+    "first_seen": "2026-12-07T22:20:46.457551+00:00"
+  },
+  "https://bair.berkeley.edu/blog/2026/07/26/abbel": {
+    "title": "Teaching LLMs to Update Beliefs for Efficient Long-Horizon Interaction",
+    "source": "Berkeley AI Research (BAIR)",
+    "first_seen": "2026-12-07T22:20:46.457551+00:00"
+  },
+  "https://bair.berkeley.edu/blog/2026/07/07/intelligence-is-free-now-what": {
+    "title": "Intelligence is Free, Now What?  Data Systems for, of, and by Agents",
+    "source": "Berkeley AI Research (BAIR)",
+    "first_seen": "2026-12-07T22:20:46.457551+00:00"
+  },
+  "https://bair.berkeley.edu/blog/2026/07/01/grads-2026": {
+    "title": "2026 BAIR Graduate Showcase",
+    "source": "Berkeley AI Research (BAIR)",
+    "first_seen": "2026-12-07T22:20:46.457551+00:00"
+  },
+  "https://bair.berkeley.edu/blog/2026/05/08/adaptive-parallel-reasoning": {
+    "title": "Adaptive Parallel Reasoning: The Next Paradigm in Efficient Inference Scaling",
+    "source": "Berkeley AI Research (BAIR)",
+    "first_seen": "2026-12-07T22:20:46.457551+00:00"
+  },
+  "https://github.com/ollama/ollama/releases/tag/v0.40.22-rc0": {
+    "title": "ollama/ollama v0.40.22-rc0: v0.40.22",
+    "source": "Ollama releases",
+    "first_seen": "2026-12-07T22:20:46.457551+00:00"
+  },
+  "https://github.com/ollama/ollama/releases/tag/v0.40.21": {
+    "title": "ollama/ollama v0.40.21: v0.40.21",
+    "source": "Ollama releases",
+    "first_seen": "2026-12-07T22:20:46.457551+00:00"
+  },
+  "https://github.com/ollama/ollama/releases/tag/v0.40.20": {
+    "title": "ollama/ollama v0.40.20: v0.40.20",
+    "source": "Ollama releases",
+    "first_seen": "2026-12-07T22:20:46.457551+00:00"
+  },
+  "https://github.com/ggml-org/llama.cpp/releases/tag/b13056": {
+    "title": "ggml-org/llama.cpp b13056: b13056",
+    "source": "llama.cpp releases",
+    "first_seen": "2026-12-07T22:20:46.457551+00:00"
+  },
+  "https://github.com/ggml-org/llama.cpp/releases/tag/b13054": {
+    "title": "ggml-org/llama.cpp b13054: b13054",
+    "source": "llama.cpp releases",
+    "first_seen": "2026-12-07T22:20:46.457551+00:00"
+  },
+  "https://github.com/ggml-org/llama.cpp/releases/tag/b13053": {
+    "title": "ggml-org/llama.cpp b13053: b13053",
+    "source": "llama.cpp releases",
+    "first_seen": "2026-12-07T22:20:46.457551+00:00"
+  },
+  "https://github.com/ggml-org/llama.cpp/releases/tag/b13051": {
+    "title": "ggml-org/llama.cpp b13051: b13051",
+    "source": "llama.cpp releases",
+    "first_seen": "2026-12-07T22:20:46.457551+00:00"
+  },
+  "https://github.com/ggml-org/llama.cpp/releases/tag/b13050": {
+    "title": "ggml-org/llama.cpp b13050: b13050",
+    "source": "llama.cpp releases",
+    "first_seen": "2026-12-07T22:20:46.457551+00:00"
+  },
+  "https://github.com/ggml-org/llama.cpp/releases/tag/b13048": {
+    "title": "ggml-org/llama.cpp b13048: b13048",
+    "source": "llama.cpp releases",
+    "first_seen": "2026-12-07T22:20:46.457551+00:00"
+  },
+  "https://github.com/ggml-org/llama.cpp/releases/tag/b13047": {
+    "title": "ggml-org/llama.cpp b13047: b13047",
+    "source": "llama.cpp releases",
+    "first_seen": "2026-12-07T22:20:46.457551+00:00"
+  },
+  "https://github.com/ggml-org/llama.cpp/releases/tag/b13046": {
+    "title": "ggml-org/llama.cpp b13046: b13046",
+    "source": "llama.cpp releases",
+    "first_seen": "2026-12-07T22:20:46.457551+00:00"
+  },
+  "https://github.com/ggml-org/llama.cpp/releases/tag/b13045": {
+    "title": "ggml-org/llama.cpp b13045: b13045",
+    "source": "llama.cpp releases",
+    "first_seen": "2026-12-07T22:20:46.457551+00:00"
+  },
+  "https://github.com/ggml-org/llama.cpp/releases/tag/b13044": {
+    "title": "ggml-org/llama.cpp b13044: b13044",
+    "source": "llama.cpp releases",
+    "first_seen": "2026-12-07T22:20:46.457551+00:00"
+  },
+  "http://arxiv.org/abs/2612.07980v1": {
+    "title": "AOPSI: Assisted On-Policy Self-Improvement for World Action Models",
+    "source": "arXiv cs.AI recent",
+    "first_seen": "2026-12-07T22:20:46.457551+00:00"
+  },
+  "http://arxiv.org/abs/2612.07943v1": {
+    "title": "PANAME: An Open-Source Library for Evaluating the Privacy of AI Models",
+    "source": "arXiv cs.AI recent",
+    "first_seen": "2026-12-07T22:20:46.457551+00:00"
+  },
+  "http://arxiv.org/abs/2612.07941v1": {
+    "title": "Denoising Predictive Coding: End-to-End Generative World Models",
+    "source": "arXiv cs.AI recent",
+    "first_seen": "2026-12-07T22:20:46.457551+00:00"
+  },
+  "http://arxiv.org/abs/2612.07926v1": {
+    "title": "UnderPar: A Budget-Capped LLM Agent Harness for Lean Proof Optimization",
+    "source": "arXiv cs.AI recent",
+    "first_seen": "2026-12-07T22:20:46.457551+00:00"
+  },
+  "http://arxiv.org/abs/2612.07921v1": {
+    "title": "Formatting Instructions For Workshop on Neural Network Artifacts as a New Data Modality",
+    "source": "arXiv cs.AI recent",
+    "first_seen": "2026-12-07T22:20:46.457551+00:00"
+  },
+  "http://arxiv.org/abs/2612.07908v1": {
+    "title": "AI Agents Can Self-Govern",
+    "source": "arXiv cs.AI recent",
+    "first_seen": "2026-12-07T22:20:46.457551+00:00"
+  },
+  "http://arxiv.org/abs/2612.07896v1": {
+    "title": "Sparse Autoencoder Features Causally Influence Active-Site Token Predictions",
+    "source": "arXiv cs.AI recent",
+    "first_seen": "2026-12-07T22:20:46.457551+00:00"
+  },
+  "http://arxiv.org/abs/2612.07894v1": {
+    "title": "Context-Aware Generative Imputation for Robust Multimodal Learning in Missing Modality Scenarios",
+    "source": "arXiv cs.AI recent",
+    "first_seen": "2026-12-07T22:20:46.457551+00:00"
+  },
+  "http://arxiv.org/abs/2612.07885v1": {
+    "title": "No Silver Bullets for Top-Ranked ARC-AGI-2 & 3 Agents",
+    "source": "arXiv cs.AI recent",
+    "first_seen": "2026-12-07T22:20:46.457551+00:00"
+  },
+  "http://arxiv.org/abs/2612.07874v1": {
+    "title": "General-purpose language models predict variant effects across molecular systems",
+    "source": "arXiv cs.AI recent",
+    "first_seen": "2026-12-07T22:20:46.457551+00:00"
+  },
+  "http://arxiv.org/abs/2612.07869v1": {
+    "title": "PathoVERA: Learning and Using Visual Evidence for Generalizable Pathology Reasoning",
+    "source": "arXiv cs.AI recent",
+    "first_seen": "2026-12-07T22:20:46.457551+00:00"
+  },
+  "http://arxiv.org/abs/2612.07857v1": {
+    "title": "Learned Behavior as Ambient Authority: Confining Cross-Context Disclosure Drift in Self-Evolving LLM Agents",
+    "source": "arXiv cs.AI recent",
+    "first_seen": "2026-12-07T22:20:46.457551+00:00"
+  },
+  "http://arxiv.org/abs/2612.07853v1": {
+    "title": "Unifying Reasoning and Planning through Energy Minimization",
+    "source": "arXiv cs.AI recent",
+    "first_seen": "2026-12-07T22:20:46.457551+00:00"
+  },
+  "http://arxiv.org/abs/2612.07837v1": {
+    "title": "Beyond Pixels: Grounding Video World Models with State-Centric Information",
+    "source": "arXiv cs.AI recent",
+    "first_seen": "2026-12-07T22:20:46.457551+00:00"
+  },
+  "http://arxiv.org/abs/2612.07827v1": {
+    "title": "Misconceptions in CS Students' Mental Models of AI Code Completion Tools",
+    "source": "arXiv cs.AI recent",
+    "first_seen": "2026-12-07T22:20:46.457551+00:00"
   }
 }
