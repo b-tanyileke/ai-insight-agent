@@ -19,6 +19,7 @@ and continues collecting the remaining sources.
 
 import logging
 import xml.etree.ElementTree as ET
+from datetime import datetime, timedelta, timezone
 
 import feedparser
 import requests
@@ -154,38 +155,52 @@ def collect_arxiv(source):
 
 
 def collect_hn(source):
-    """Query Hacker News (via Algolia API) for recent stories matching a query."""
-    try:
-        url = "https://hn.algolia.com/api/v1/search_by_date"
-        resp = requests.get(
-            url,
-            timeout=REQUEST_TIMEOUT,
-            headers={"User-Agent": USER_AGENT},
-            params={"query": source["query"], "tags": "story", "hitsPerPage": 20},
-        )
-        resp.raise_for_status()
-        hits = resp.json().get("hits", [])
+    """Search each HN keyword separately, keeping recent, discussed stories."""
+    url = "https://hn.algolia.com/api/v1/search_by_date"
+    cutoff = int((datetime.now(timezone.utc) - timedelta(days=source.get("lookback_days", 7))).timestamp())
+    items = []
+    seen_ids, seen_urls = set(), set()
+    failures = 0
+    queries = source["queries"]
+    for query in queries:
+        try:
+            response = requests.get(
+                url, timeout=REQUEST_TIMEOUT, headers={"User-Agent": USER_AGENT},
+                params={"query": query, "tags": "story", "hitsPerPage": 100,
+                        "numericFilters": f"created_at_i>{cutoff}"},
+            )
+            response.raise_for_status()
+            hits = response.json()["hits"]
+        except (requests.RequestException, ValueError, KeyError) as exc:
+            failures += 1
+            logger.warning("HN query '%s' failed (%s)", query, type(exc).__name__)
+            continue
 
-        items = []
-        for h in hits:
-            # Skip low-signal stories -- require some discussion to have happened.
-            if (h.get("points") or 0) < 20 and (h.get("num_comments") or 0) < 10:
+        for hit in hits:
+            # Enforce the window ourselves as well as requesting an API filter.
+            if not isinstance(hit.get("created_at_i"), int) or hit["created_at_i"] <= cutoff:
                 continue
+            if (hit.get("points") or 0) < 20 and (hit.get("num_comments") or 0) < 10:
+                continue
+            story_id = str(hit.get("objectID") or "")
+            story_url = hit.get("url") or (f"https://news.ycombinator.com/item?id={story_id}" if story_id else "")
+            if not story_url or (story_id and story_id in seen_ids) or story_url in seen_urls:
+                continue
+            seen_ids.add(story_id)
+            seen_urls.add(story_url)
             items.append({
-                "title": h.get("title", "").strip(),
-                "url": h.get("url") or f"https://news.ycombinator.com/item?id={h.get('objectID')}",
-                "summary": f"{h.get('points', 0)} points, {h.get('num_comments', 0)} comments on HN",
-                "source": source["name"],
-                "provider": source["provider"],
-                "published": _safe_date(h.get("created_at")),
-                "source_type": "hn",
+                "title": (hit.get("title") or "").strip(), "url": story_url,
+                "summary": f"{hit.get('points', 0)} points, {hit.get('num_comments', 0)} comments on HN",
+                "source": source["name"], "provider": source["provider"],
+                "published": _safe_date(hit.get("created_at")), "source_type": "hn",
             })
-        logger.info("HN [%s]: %d items", source["name"], len(items))
-        return items
 
-    except Exception as e:
-        logger.warning("HN [%s] failed: %s", source["name"], e)
-        raise
+    if failures == len(queries):
+        raise RuntimeError("All Hacker News search queries failed")
+    if failures:
+        logger.warning("HN [%s]: %d of %d queries failed; results are partial", source["name"], failures, len(queries))
+    logger.info("HN [%s]: %d recent items", source["name"], len(items))
+    return items
 
 
 COLLECTORS = {

@@ -1,0 +1,29 @@
+name: Gemini diagnostic
+
+on:
+  workflow_dispatch:
+    inputs:
+      comparison_model:
+        description: "Optional Gemini model ID to compare with gemini-flash-latest"
+        required: false
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  diagnose:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install requests
+        run: pip install 'requests>=2.31,<3'
+      - name: Check Gemini models
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GEMINI_COMPARISON_MODEL: ${{ inputs.comparison_model }}
+        run: python -m pipeline.diagnose_gemini
