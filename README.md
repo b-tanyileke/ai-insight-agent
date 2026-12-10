@@ -195,6 +195,16 @@ the archive remains compact as more generated posts are added.
 
 ## Evaluation and source health
 
+To diagnose Gemini independently of publication, run the **Gemini diagnostic**
+workflow manually from GitHub Actions. It checks the configured default alias
+and optionally a comparison model ID you supply. It makes one short request per
+model, reports status and timing without printing the key or response text, and
+never publishes posts. These requests may consume quota or incur charges.
+
+The Hacker News collector searches separate AI terms over the last seven days,
+deduplicates overlapping results, and keeps the existing engagement threshold.
+It remains a discovery-only source rather than direct evidence for posts.
+
 Run the deterministic screening baseline without contacting a source or model:
 
 ```

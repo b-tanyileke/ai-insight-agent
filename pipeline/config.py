@@ -96,7 +96,8 @@ SOURCES = [
         "type": "hn",
         "provider": "other",
         "business_priority": "signal",
-        "query": "AI OR LLM OR Claude OR GPT OR Gemini",
+        "queries": ["AI", "LLM", "Claude", "GPT", "Gemini"],
+        "lookback_days": 7,
     },
 ]
 
