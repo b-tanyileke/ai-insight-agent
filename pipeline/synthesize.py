@@ -121,7 +121,7 @@ def synthesize_item(item, profile=None, retry_delay=4):
         return None
     except requests.RequestException as e:
         logger.warning("Evidence request failed for '%s': %s", item.get("title", "")[:60], e)
-        return None
+        raise
 
     if not evidence:
         return None
@@ -130,17 +130,8 @@ def synthesize_item(item, profile=None, retry_delay=4):
     try:
         result = call_gemini(prompt)
     except requests.exceptions.HTTPError as e:
-        if e.response is not None and e.response.status_code == 429:
-            logger.warning("Rate limited, waiting %ds and retrying once...", retry_delay * 2)
-            time.sleep(retry_delay * 2)
-            try:
-                result = call_gemini(prompt)
-            except Exception as e2:
-                logger.warning("Retry failed for '%s': %s", item.get("title", "")[:60], e2)
-                return None
-        else:
-            logger.warning("Gemini call failed for '%s': %s", item.get("title", "")[:60], e)
-            return None
+        logger.warning("Gemini call failed for '%s': %s", item.get("title", "")[:60], e)
+        raise
     except (json.JSONDecodeError, KeyError, IndexError) as e:
         logger.warning("Could not parse Gemini response for '%s': %s", item.get("title", "")[:60], e)
         return None
@@ -174,7 +165,7 @@ def synthesize_item(item, profile=None, retry_delay=4):
         return None
     except requests.RequestException as e:
         logger.warning("Critic request failed for '%s': %s", item.get("title", "")[:60], e)
-        return None
+        raise
 
     # Splice in the REAL source data -- never trust the model to echo it back.
     result["source_url"] = item.get("url", "")
