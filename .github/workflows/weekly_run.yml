@@ -38,12 +38,14 @@ jobs:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
         run: python run_pipeline.py
 
-      - name: Retain source health reports
+      - name: Retain source health and shadow ranking reports
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: source-health-${{ github.run_id }}
-          path: data/processed/*health_*.json
+          name: pipeline-reports-${{ github.run_id }}
+          path: |
+            data/processed/*health_*.json
+            data/processed/shadow_ranking_*.json
           if-no-files-found: ignore
           retention-days: 30
 

@@ -15,9 +15,11 @@ from datetime import datetime, timezone
 from pipeline.collect import run_collection
 from pipeline.client_profiles import load_profile
 from pipeline.clustering import cluster_items
-from pipeline.config import CLIENT_PROFILE_ID, MAX_ITEMS_PER_RUN
+from pipeline.config import (CLIENT_PROFILE_ID, DATA_DIR, MAX_ITEMS_PER_RUN,
+                             SHADOW_RANKING_ENABLED, SHADOW_RANKING_MAX_ITEMS)
 from pipeline.dedup import load_seen, normalize_url, save_seen, filter_new, mark_seen
 from pipeline.screening import screen_candidates
+from pipeline.ranking_shadow import run_shadow_review
 from pipeline.source_health import build_source_health, log_source_health, save_source_health
 from pipeline.synthesize import synthesize_items
 from pipeline.publish_gate import select_for_publishing
@@ -91,6 +93,13 @@ def run():
             candidate.get("title", "")[:60],
             "; ".join(candidate["screening_reasons"]),
         )
+
+    # Compare a bounded pool using one model call. The current shortlist and
+    # state decisions remain authoritative regardless of shadow outcome.
+    if SHADOW_RANKING_ENABLED:
+        pool, _ = screen_candidates(clustered_items, profile, SHADOW_RANKING_MAX_ITEMS)
+        report_name = f"shadow_ranking_{run_ts.replace(':', '').replace('+', '_')}.json"
+        run_shadow_review(pool, selected, profile, DATA_DIR / "processed" / report_name)
 
     # Community-only signals cannot be synthesized directly. Mark them seen;
     # all other overflow remains unseen for reconsideration while still in feeds.
