@@ -3,11 +3,9 @@ Orchestrates the full pipeline: collect -> dedup -> cluster -> screen -> synthes
 publish_gate -> generate_report. This is the single entry point the
 GitHub Actions cron job calls.
 
-State (seen.json) is only persisted to disk AFTER synthesis completes for
-this run's new items -- if the run crashes before that point, seen.json
-is left untouched, so those items get retried next cycle rather than
-silently vanishing. Some wasted quota on a retry is an acceptable cost;
-silently losing items is not.
+Community-only signals are marked seen after screening. Selected candidates
+are marked seen only after synthesis completes; other overflow remains unseen.
+This lets selected candidates retry after a model request failure.
 """
 
 import logging
@@ -17,7 +15,7 @@ from datetime import datetime, timezone
 from pipeline.collect import run_collection
 from pipeline.client_profiles import load_profile
 from pipeline.clustering import cluster_items
-from pipeline.config import CLIENT_PROFILE_ID, MAX_ITEMS_PER_RUN, MIN_SCREENING_SCORE
+from pipeline.config import CLIENT_PROFILE_ID, MAX_ITEMS_PER_RUN
 from pipeline.dedup import load_seen, normalize_url, save_seen, filter_new, mark_seen
 from pipeline.screening import screen_candidates
 from pipeline.source_health import build_source_health, log_source_health, save_source_health
@@ -33,7 +31,7 @@ logger = logging.getLogger("run_pipeline")
 
 
 def cluster_members(items, representatives):
-    """Return original items belonging to selected or low-relevance clusters."""
+    """Return original items belonging to the supplied cluster representatives."""
     member_urls = {
         normalize_url(source.get("url", ""))
         for representative in representatives
@@ -79,14 +77,12 @@ def run():
     # deterministic and cheap; the expensive model stages see only selected
     # candidates, not whichever links happened to arrive first.
     profile = load_profile(CLIENT_PROFILE_ID)
-    selected, held = screen_candidates(
-        clustered_items, profile, MIN_SCREENING_SCORE, MAX_ITEMS_PER_RUN
-    )
-    low_relevance = [item for item in held if item["screening_status"] == "low_relevance"]
+    selected, held = screen_candidates(clustered_items, profile, MAX_ITEMS_PER_RUN)
+    signals = [item for item in held if item["screening_status"] == "signal_only"]
     overflow = [item for item in held if item["screening_status"] == "capacity_overflow"]
     logger.info(
-        "Screened %d candidate(s) for %s: %d selected, %d low relevance, %d held for a later run.",
-        len(clustered_items), profile["id"], len(selected), len(low_relevance), len(overflow),
+        "Screened %d candidate(s) for %s: %d selected, %d signal-only, %d held for a later run.",
+        len(clustered_items), profile["id"], len(selected), len(signals), len(overflow),
     )
     for candidate in selected:
         logger.info(
@@ -96,18 +92,18 @@ def run():
             "; ".join(candidate["screening_reasons"]),
         )
 
-    # Low-relevance clusters have completed their cheap review and should not
-    # recur forever. Capacity overflow remains unseen for the next cycle.
+    # Community-only signals cannot be synthesized directly. Mark them seen;
+    # all other overflow remains unseen for reconsideration while still in feeds.
     # Selected clusters are deliberately not marked yet: if an API/model stage
     # fails below, they must retry rather than silently disappear.
-    low_relevance_items = cluster_members(new_items, low_relevance)
-    updated_seen = mark_seen(low_relevance_items, seen, run_ts)
+    signal_items = cluster_members(new_items, signals)
+    updated_seen = mark_seen(signal_items, seen, run_ts)
     save_seen(updated_seen)
     logger.info("Dedup state saved (%d total items tracked).", len(updated_seen))
 
     if not selected:
         report_source_health(all_items, new_items, clustered_items, selected, held, [], [], run_ts)
-        logger.info("No candidates met the profile screening threshold.")
+        logger.info("No candidates available for synthesis.")
         return
 
     # Stage 5: synthesize (title filter, enrichment, evidence, and critique
@@ -152,6 +148,6 @@ if __name__ == "__main__":
     except Exception:
         logger.exception(
             "Pipeline run failed with an unhandled exception. "
-            "seen.json was not updated for this run if the crash happened before the synthesis stage completed."
+            "Selected candidates were not marked seen if synthesis did not complete."
         )
         sys.exit(1)

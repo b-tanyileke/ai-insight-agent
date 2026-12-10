@@ -1,0 +1,58 @@
+[
+  {
+    "id": "consulting-work-agent",
+    "profile_id": "consulting-firm",
+    "item": {"title": "ChatGPT is now a partner for your most ambitious work", "summary": "ChatGPT Work is an agent that can take action across your apps and files, stay with a project for hours if needed, and turn a goal into finished work.", "source": "OpenAI News", "url": "https://openai.com/index/chatgpt-for-your-most-ambitious-work", "published": "2026-07-09T10:00:00+00:00", "business_priority": "high"},
+    "relevant": true,
+    "rationale": "Cross-app project work could support consulting delivery; the summary does not use the profile's exact phrases."
+  },
+  {
+    "id": "consulting-operations",
+    "profile_id": "consulting-firm",
+    "item": {"title": "How business operations teams use ChatGPT Work", "summary": "See how business operations teams can use ChatGPT Work to create initiative briefs, strategy updates, leadership decision packets, progress updates, and more from real work inputs", "source": "OpenAI News", "url": "https://openai.com/academy/codex-for-work/how-business-operations-teams-use-codex", "published": "2026-05-15T00:00:00+00:00", "business_priority": "high"},
+    "relevant": true,
+    "rationale": "Briefs and strategy updates map to internal operations and client delivery."
+  },
+  {
+    "id": "consulting-spend-controls",
+    "profile_id": "consulting-firm",
+    "item": {"title": "New usage analytics and updated spend controls for enterprises", "summary": "OpenAI introduces new spend controls and usage analytics for ChatGPT Enterprise, helping organizations manage costs and scale AI with confidence.", "source": "OpenAI News", "url": "https://openai.com/index/chatgpt-enterprise-spend-controls", "published": "2026-06-18T17:00:00+00:00", "business_priority": "high"},
+    "relevant": true,
+    "rationale": "Enterprise usage controls may help the firm's internal AI operations; actual eligibility needs verification."
+  },
+  {
+    "id": "consulting-seoul-office",
+    "profile_id": "consulting-firm",
+    "item": {"title": "Anthropic opens Seoul office and announces new partnerships across the Korean AI ecosystem", "summary": "Anthropic opens Seoul office and announces new partnerships across the Korean AI ecosystem", "source": "Anthropic News (unofficial mirror)", "url": "https://www.anthropic.com/news/seoul-office-partnerships-korean-ai-ecosystem", "published": "2026-06-17T00:00:00+00:00", "business_priority": "high"},
+    "relevant": false,
+    "rationale": "The excerpt describes regional expansion rather than a concrete North American consulting workflow."
+  },
+  {
+    "id": "saas-voice-api",
+    "profile_id": "b2b-saas",
+    "item": {"title": "Advancing voice intelligence with new models in the API", "summary": "Explore new realtime voice models in the OpenAI API that can reason, translate, and transcribe speech, enabling more natural and intelligent voice experiences.", "source": "OpenAI News", "url": "https://openai.com/index/advancing-voice-intelligence-with-new-models-in-the-api", "published": "2026-05-07T10:00:00+00:00", "business_priority": "high"},
+    "relevant": true,
+    "rationale": "Voice API capabilities could inform product features or customer support experiments."
+  },
+  {
+    "id": "saas-codex-cisco",
+    "profile_id": "b2b-saas",
+    "item": {"title": "Cisco and OpenAI redefine enterprise engineering with Codex", "summary": "Cisco and OpenAI are redefining enterprise engineering with Codex, helping Cisco scale AI-native development, accelerate AI Defense work, and automate defect remediation.", "source": "OpenAI News", "url": "https://openai.com/index/cisco", "published": "2026-05-27T11:00:00+00:00", "business_priority": "high"},
+    "relevant": true,
+    "rationale": "Engineering and defect remediation are target functions for the SaaS profile."
+  },
+  {
+    "id": "saas-research-grants",
+    "profile_id": "b2b-saas",
+    "item": {"title": "Introducing the OpenAI Economic Research Exchange", "summary": "OpenAI launches the Economic Research Exchange to study AI's impact on jobs, productivity, and the economy. Applications are now open for selected research projects.", "source": "OpenAI News", "url": "https://openai.com/index/economic-research-exchange", "published": "2026-06-08T00:00:00+00:00", "business_priority": "high"},
+    "relevant": false,
+    "rationale": "The research program has no clear immediate connection to the SaaS profile's target workflows."
+  },
+  {
+    "id": "saas-benchmark",
+    "profile_id": "b2b-saas",
+    "item": {"title": "ScarfBench: Benchmarking AI Agents for Enterprise Java Framework Migration", "summary": "", "source": "Hugging Face Blog", "url": "https://huggingface.co/blog/ibm-research/scarfbench", "published": "2026-06-30T18:32:50+00:00", "business_priority": "medium"},
+    "relevant": true,
+    "rationale": "The title suggests a software migration evaluation relevant to engineering; empty feed content makes this a borderline case."
+  }
+]

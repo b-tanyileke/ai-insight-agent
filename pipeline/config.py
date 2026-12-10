@@ -3,8 +3,8 @@ Source configuration for the AI insight agent.
 
 Add/remove/edit sources here without touching collector code.
 Each source is a dict with at minimum: name, type, provider.
-`provider` is used for the ~40% Claude / 60% others weighting later
-on — tag it accurately (claude, openai, google, meta, ollama, other).
+Provider identifies the source for reporting and post metadata; there is no
+vendor quota. Business relevance is judged per item against the active profile.
 
 type must be one of: "rss", "github_releases", "arxiv", "hn"
 """
@@ -19,8 +19,7 @@ SOURCES = [
         # July 2026), so this uses a well-maintained unofficial mirror
         # that scrapes anthropic.com/news. Verified working. If it ever
         # goes stale, search "anthropic rss feed unofficial" for a
-        # current replacement -- this is the source that keeps your
-        # ~40% Claude coverage target honest, so don't let it silently die.
+        # current replacement when the source-health report shows it is stale.
         "name": "Anthropic News (unofficial mirror)",
         "type": "rss",
         "provider": "claude",
@@ -40,6 +39,20 @@ SOURCES = [
         "provider": "other",
         "business_priority": "medium",
         "url": "https://huggingface.co/blog/feed.xml",
+    },
+    {
+        "name": "AWS Artificial Intelligence Blog",
+        "type": "rss",
+        "provider": "aws",
+        "business_priority": "medium",
+        "url": "https://aws.amazon.com/blogs/machine-learning/feed/",
+    },
+    {
+        "name": "Microsoft Copilot Blog",
+        "type": "rss",
+        "provider": "microsoft",
+        "business_priority": "medium",
+        "url": "https://www.microsoft.com/en-us/copilot/blog/feed/",
     },
     {
         "name": "Berkeley AI Research (BAIR)",
@@ -87,13 +100,6 @@ SOURCES = [
     },
 ]
 
-# Rough target weighting for the synthesis stage later -- not enforced
-# at collection time, just documented here for reference.
-PROVIDER_WEIGHT_TARGET = {
-    "claude": 0.30,
-    "other": 0.70,  # openai, google, meta, ollama, open-source, etc.
-}
-
 # --- Synthesis stage config ---
 # Read from environment, never hardcode a key in this file.
 # Set it with: export GEMINI_API_KEY="your-key-here"
@@ -135,17 +141,12 @@ MIN_SUMMARY_LENGTH = 100
 #   export TITLE_FILTER_METHOD=llm
 TITLE_FILTER_METHOD = os.environ.get("TITLE_FILTER_METHOD", "keyword")
 
-# Cap on how many NEW items get processed (title-filtered/enriched/
-# synthesized) in a single run, regardless of how many were found. This
-# bounds each run's duration and quota use -- a large backlog (e.g. the
-# very first run, or after a gap) drains gradually across several
-# scheduled runs instead of one run trying to do everything and either
-# taking hours or never finishing at all. Unprocessed overflow items are
-# NOT marked as seen, so they're picked up again next run.
+# Cap on shortlisted items sent to title filtering and synthesis per run.
+# Overflow is not marked seen and can return while it remains in a source feed.
 MAX_ITEMS_PER_RUN = int(os.environ.get("MAX_ITEMS_PER_RUN", "6"))
 
-# Screening happens before this cap. A higher number permits more expensive
-# evidence/writer/critic work; a lower number reduces cost after ranking.
+# Retained for the legacy threshold evaluation; the live shortlist no longer
+# rejects candidates solely because their keyword score is below this value.
 MIN_SCREENING_SCORE = int(os.environ.get("MIN_SCREENING_SCORE", "4"))
 
 # Even among insights that clear all gates, only publish this many per

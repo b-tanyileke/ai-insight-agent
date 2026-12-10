@@ -163,11 +163,12 @@ prompts. `consulting-firm` is the default; set `CLIENT_PROFILE_ID=b2b-saas`
 to run for the B2B SaaS example. Posts retain only the selected profile's ID
 and name, not its full business context.
 
-Before model calls, the pipeline scores all clustered candidates using the
-selected profile's reviewed `screening_terms` and each source's configured
-`business_priority`. It then applies `MAX_ITEMS_PER_RUN` to the best-scoring
-candidates, rather than the first links collected. Set `MIN_SCREENING_SCORE`
-to make this gate stricter or looser; the default is `4`.
+Before model calls, the pipeline ranks clustered candidates using profile
+`screening_terms`, source priority, and a small boost for recent publication
+dates. Up to `MAX_ITEMS_PER_RUN` candidates advance; an exact keyword match is
+not required. Community-only signals are excluded from synthesis. Other
+overflow stays unseen and can be reconsidered while still present in a feed;
+there is no persistent backlog for items that disappear from feeds.
 
 Generated posts include a CSS decision card built entirely from existing
 profile, screening, critic, and recommendation fields. It uses no source
@@ -192,3 +193,22 @@ also logs source-by-source funnel counts and writes a regenerable JSON report
 to `data/processed/source_health_<timestamp>.json`. Use those reports to spot
 sources that are failing, rarely selected, or producing few publishable items
 before expanding the source list.
+
+For an exploratory baseline on real feed items, run:
+
+```
+python -m pipeline.evaluate_real_articles
+```
+
+The small July 2026 sample in `data/evaluation/real_articles.json` retains the
+feed title, summary, URL, and date alongside relevance labels and rationales
+reviewed by the project owner. The small, non-random sample is illustrative,
+not a reliable estimate of overall performance. Results measure the legacy score threshold
+alone, not the current shortlist, later filters, publication quality, or model
+output. `MIN_SCREENING_SCORE` is retained for this legacy evaluation only.
+
+Each run writes `data/processed/collection_health_<timestamp>.json` with the
+per-source fetch status (`ok`, `empty`, or `error`), check time, count, newest
+valid publication date, and error class. GitHub Actions retains health reports
+as a downloadable run artifact for 30 days, including failed runs. These are
+per-run observations, not a persisted last-successful-fetch history.
