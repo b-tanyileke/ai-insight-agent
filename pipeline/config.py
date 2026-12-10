@@ -145,6 +145,11 @@ TITLE_FILTER_METHOD = os.environ.get("TITLE_FILTER_METHOD", "keyword")
 # Overflow is not marked seen and can return while it remains in a source feed.
 MAX_ITEMS_PER_RUN = int(os.environ.get("MAX_ITEMS_PER_RUN", "6"))
 
+# Shadow ranking uses one optional model call over a bounded candidate pool.
+# It produces a comparison report and does not affect publishing decisions.
+SHADOW_RANKING_ENABLED = os.environ.get("SHADOW_RANKING_ENABLED", "true").lower() == "true"
+SHADOW_RANKING_MAX_ITEMS = 20
+
 # Retained for the legacy threshold evaluation; the live shortlist no longer
 # rejects candidates solely because their keyword score is below this value.
 MIN_SCREENING_SCORE = int(os.environ.get("MIN_SCREENING_SCORE", "4"))

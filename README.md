@@ -170,6 +170,20 @@ not required. Community-only signals are excluded from synthesis. Other
 overflow stays unseen and can be reconsidered while still present in a feed;
 there is no persistent backlog for items that disappear from feeds.
 
+Shadow ranking uses one additional Gemini call per run to review up to 20
+deterministically ranked candidates against the selected profile. It saves a
+comparison report to `data/processed/shadow_ranking_<timestamp>.json` and does
+not change which candidates proceed. Set `SHADOW_RANKING_ENABLED=false` to
+disable it. Source excerpts are limited to 500 characters and titles to 250;
+the report is retained with the run's GitHub Actions artifacts for 30 days.
+Review the small labeled evaluation set and shadow reports before considering
+live LLM selection; the shadow ranking is not independently verified.
+
+To compare Gemini's scores directly with the eight reviewed article labels,
+set `GEMINI_API_KEY` and run `python -m pipeline.evaluate_shadow`. This makes
+one model request per profile and can incur API charges. The command prints
+scores and reasons without selecting a pass/fail threshold or publishing.
+
 Generated posts include a CSS decision card built entirely from existing
 profile, screening, critic, and recommendation fields. It uses no source
 images or image-generation service, avoiding new runtime cost and image
