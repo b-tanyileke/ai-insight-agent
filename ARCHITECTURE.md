@@ -29,7 +29,8 @@ in any source, before any judgment is applied:
 ```
 
 Every source (`config.SOURCES`) fails independently -- one broken feed
-logs a warning and is skipped, it never crashes the run.
+logs a warning and is skipped. The collection report distinguishes errors
+from successful empty feeds and records the latest valid publication date.
 
 **2. Deduped + batched** (`dedup.py`, then capped in `run_pipeline.py`) --
 same shape, just filtered down to items whose URL isn't in `seen.json`,
@@ -42,11 +43,10 @@ URL or highly similar substantive titles. The selected representative retains
 the cluster's source links as related coverage; no semantic/embedding service
 is needed.
 
-**4. Profile-screened** (`screening.py`) -- scores every clustered candidate
-from the active profile's explicit screening terms in its title/summary plus
-the source's business priority. Only the highest-scoring candidates meeting
-the threshold advance to expensive stages; low-relevance items are recorded
-as seen, while capacity overflow remains for later runs.
+**4. Profile-screened** (`screening.py`) -- ranks every clustered candidate
+using profile terms, source priority, and publication recency. Up to the weekly
+cap advance; phrase matches are not required. Community-only signals are
+excluded, and other overflow remains unseen while still present in a feed.
 
 **5. Title-filtered** (`title_filter.py`) -- runs first inside
 `synthesize_item()`, before anything costs money or a network call.
@@ -107,6 +107,8 @@ provides it, rather than relying on Minima's full vertical post list.
 the fixture evaluation checks expected deterministic screening decisions with
 no external calls. Each scheduled run also logs and saves a per-source funnel
 of collected, selected, low-relevance, overflow, insight, and published counts.
+Separate collection-health reports are retained as GitHub Actions artifacts
+for 30 days; each records per-run source status, check time and freshness.
 
 ## Troubleshooting map
 
@@ -151,4 +153,4 @@ once you know what feeds it.
 - `TITLE_FILTER_METHOD` -- `keyword` | `llm` | `none`
 - `GEMINI_MODEL` -- overridable without code changes, e.g. for quota management
 - `CLIENT_PROFILE_ID` -- selected reviewed profile; `consulting-firm` by default
-- `MIN_SCREENING_SCORE` -- minimum deterministic profile-screening score; default 4
+- `MIN_SCREENING_SCORE` -- threshold for the legacy screening evaluation only

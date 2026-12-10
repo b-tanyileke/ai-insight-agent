@@ -39,10 +39,31 @@ class ScreeningTests(unittest.TestCase):
         low = item("Model research", "General findings", "high")
         medium = item("New API controls", "Developer API improvements", "medium")
         strong = item("Customer support usage analytics", "New spend controls", "high")
-        selected, held = screen_candidates([low, medium, strong], profile, minimum_score=4, max_candidates=1)
+        selected, held = screen_candidates([low, medium, strong], profile, max_candidates=1)
         self.assertEqual([candidate["title"] for candidate in selected], ["Customer support usage analytics"])
-        self.assertEqual(len([candidate for candidate in held if candidate["screening_status"] == "low_relevance"]), 1)
-        self.assertEqual(len([candidate for candidate in held if candidate["screening_status"] == "capacity_overflow"]), 1)
+        self.assertEqual(len([candidate for candidate in held if candidate["screening_status"] == "capacity_overflow"]), 2)
+
+    def test_unmatched_high_priority_item_can_advance(self):
+        # Exact phrase misses must not permanently eliminate a useful article.
+        profile = load_profile("consulting-firm")
+        candidate = item("AI assistant for project work", "An agent works across files.", "high")
+        selected, _ = screen_candidates([candidate], profile, max_candidates=1)
+        self.assertEqual(selected[0]["title"], candidate["title"])
+
+    def test_signal_source_never_advances_even_with_matching_terms(self):
+        profile = load_profile("b2b-saas")
+        selected, held = screen_candidates([item("API developer", "customer support", "signal")], profile, 1)
+        self.assertEqual(selected, [])
+        self.assertEqual(held[0]["screening_status"], "signal_only")
+
+    def test_recent_item_ranks_above_old_equal_score(self):
+        from datetime import datetime, timezone
+
+        profile = load_profile("consulting-firm")
+        old = {**item("A older", "", "high"), "published": "2026-01-01T00:00:00Z"}
+        recent = {**item("Z recent", "", "high"), "published": "2026-12-09T00:00:00Z"}
+        selected, _ = screen_candidates([old, recent], profile, 1, now=datetime(2026, 12, 10, tzinfo=timezone.utc))
+        self.assertEqual(selected[0]["title"], "Z recent")
 
 
 if __name__ == "__main__":

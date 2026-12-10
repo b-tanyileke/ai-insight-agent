@@ -6,6 +6,9 @@ budget is spent on the most promising items instead of collection order.
 """
 
 import re
+from datetime import datetime, timezone
+
+from dateutil import parser as dateparser
 
 
 SOURCE_PRIORITY_SCORES = {"high": 3, "medium": 1, "low": 0}
@@ -21,7 +24,10 @@ def normalize_text(text):
 def matching_terms(item, profile):
     """Return explicit profile terms found in an item's title or summary."""
     searchable_text = normalize_text(f"{item.get('title', '')} {item.get('summary', '')}")
-    return [term for term in profile["screening_terms"] if normalize_text(term) in searchable_text]
+    return [
+        term for term in profile["screening_terms"]
+        if re.search(r"(?<!\w)" + re.escape(normalize_text(term)) + r"(?!\w)", searchable_text)
+    ]
 
 
 def score_item(item, profile):
@@ -39,13 +45,33 @@ def score_item(item, profile):
     return score, reasons
 
 
-def screen_candidates(items, profile, minimum_score, max_candidates):
-    """Return ``(selected, held)`` after profile-aware deterministic ranking.
+def recency_score(published, now):
+    """Boost recent dated items; missing, invalid or future dates get no boost."""
+    try:
+        date = dateparser.parse(published) if published else None
+        if date is None:
+            return 0
+        if date.tzinfo is None:
+            date = date.replace(tzinfo=timezone.utc)
+        age_days = (now - date).total_seconds() / 86400
+    except (ValueError, TypeError, OverflowError):
+        return 0
+    if 0 <= age_days <= 7:
+        return 3
+    if 7 < age_days <= 30:
+        return 2
+    if 30 < age_days <= 90:
+        return 1
+    return 0
 
-    ``selected`` contains the highest-scoring items meeting the threshold.
-    Held items distinguish low relevance (safe to mark seen) from capacity
-    overflow (leave unseen so a later run can still consider them).
+
+def screen_candidates(items, profile, max_candidates, now=None):
+    """Return ``(selected, held)`` after inexpensive, recency-aware ranking.
+
+    Profile matches are ranking signals, not a hard rejection. Community-only
+    signals remain excluded; other overflow remains unseen for a future run.
     """
+    now = now or datetime.now(timezone.utc)
     eligible = []
     held = []
     for item in items:
@@ -53,10 +79,14 @@ def screen_candidates(items, profile, minimum_score, max_candidates):
         screened_item = dict(item)
         screened_item["screening_score"] = score
         screened_item["screening_reasons"] = reasons
-        if score < minimum_score:
-            screened_item["screening_status"] = "low_relevance"
+        if item.get("business_priority") == SIGNAL_ONLY_PRIORITY or item.get("source_type") == "hn":
+            screened_item["screening_status"] = "signal_only"
             held.append(screened_item)
         else:
+            boost = recency_score(item.get("published"), now)
+            screened_item["screening_score"] += boost
+            if boost:
+                screened_item["screening_reasons"].append(f"recency boost: {boost}")
             eligible.append(screened_item)
 
     eligible.sort(key=lambda item: (-item["screening_score"], item.get("title", "").lower()))

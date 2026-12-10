@@ -13,9 +13,8 @@ Every collector returns a list of normalized item dicts:
     }
 
 Design principle: a broken source should never crash the whole run.
-Each collect_* function catches its own exceptions, logs a warning,
-and returns [] on failure so the pipeline just has one less source
-that cycle instead of zero output.
+The collection entry point catches failures per source, records the error,
+and continues collecting the remaining sources.
 """
 
 import logging
@@ -72,7 +71,7 @@ def collect_rss(source):
 
     except Exception as e:
         logger.warning("RSS [%s] failed: %s", source["name"], e)
-        return []
+        raise
 
 
 def collect_github_releases(source):
@@ -107,7 +106,7 @@ def collect_github_releases(source):
 
     except Exception as e:
         logger.warning("GitHub releases [%s] failed: %s", source["name"], e)
-        return []
+        raise
 
 
 def collect_arxiv(source):
@@ -151,7 +150,7 @@ def collect_arxiv(source):
 
     except Exception as e:
         logger.warning("arXiv [%s] failed: %s", source["name"], e)
-        return []
+        raise
 
 
 def collect_hn(source):
@@ -186,7 +185,7 @@ def collect_hn(source):
 
     except Exception as e:
         logger.warning("HN [%s] failed: %s", source["name"], e)
-        return []
+        raise
 
 
 COLLECTORS = {
@@ -201,8 +200,7 @@ def collect_source(source):
     """Dispatch a single source dict to its collector function."""
     collector = COLLECTORS.get(source["type"])
     if not collector:
-        logger.warning("Unknown source type '%s' for %s -- skipping", source["type"], source["name"])
-        return []
+        raise ValueError(f"Unknown source type '{source['type']}' for {source['name']}")
     items = collector(source)
     # The source owns this editorial signal, so attach it centrally rather
     # than repeating the field in every collector's normalized item shape.

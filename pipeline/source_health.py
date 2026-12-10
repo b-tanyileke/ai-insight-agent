@@ -33,6 +33,7 @@ def build_source_health(all_items, new_items, clustered_items, selected, held, i
         "cluster_representatives": 0,
         "selected": 0,
         "low_relevance": 0,
+        "signal_only": 0,
         "capacity_overflow": 0,
         "insights": 0,
         "published": 0,
@@ -49,7 +50,7 @@ def build_source_health(all_items, new_items, clustered_items, selected, held, i
             report[name]["selected"] += 1
     for item in held:
         status = item.get("screening_status")
-        if status in {"low_relevance", "capacity_overflow"}:
+        if status in {"low_relevance", "signal_only", "capacity_overflow"}:
             for name in _source_names([item]):
                 report[name][status] += 1
     for insight in insights:
@@ -65,13 +66,14 @@ def log_source_health(logger, report):
     logger.info("--- Source health ---")
     for name, counts in report.items():
         logger.info(
-            "%s: collected=%d new=%d clustered=%d selected=%d low=%d overflow=%d insights=%d published=%d",
+            "%s: collected=%d new=%d clustered=%d selected=%d low=%d signal=%d overflow=%d insights=%d published=%d",
             name,
             counts["collected"],
             counts["new"],
             counts["cluster_representatives"],
             counts["selected"],
             counts["low_relevance"],
+            counts["signal_only"],
             counts["capacity_overflow"],
             counts["insights"],
             counts["published"],
