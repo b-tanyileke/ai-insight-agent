@@ -10,6 +10,13 @@ REPOSITORY_ROOT = Path(__file__).resolve().parent.parent
 class HomeLayoutTests(unittest.TestCase):
     """Ensure the archive layout keeps using pagination and card previews."""
 
+    def test_pagination_uses_an_html_homepage(self):
+        """Jekyll's pagination plugin does not paginate Markdown index pages."""
+        homepage = REPOSITORY_ROOT / "index.html"
+        self.assertTrue(homepage.is_file())
+        self.assertIn("layout: home", homepage.read_text(encoding="utf-8"))
+        self.assertFalse((REPOSITORY_ROOT / "index.md").exists())
+
     def test_home_layout_uses_paginator_and_card_grid(self):
         """ 
         The layout must use paginator.posts when GitHub Pages supplies it;
