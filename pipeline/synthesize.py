@@ -18,7 +18,7 @@ from pipeline.client_profiles import load_profile
 from pipeline.config import CLIENT_PROFILE_ID, DATA_DIR
 from pipeline.critique import critique_insight
 from pipeline.evidence import extract_evidence
-from pipeline.llm_client import call_gemini_raw, parse_json_response
+from pipeline.llm_client import ModelResponseError, call_gemini_raw, parse_json_response
 from pipeline.title_filter import passes_title_filter
 import requests
 
@@ -91,8 +91,17 @@ def build_user_prompt(item, evidence, profile):
 
 
 def call_gemini(user_prompt):
+    """Return a validated writer response or raise a retryable processing error."""
     text = call_gemini_raw(SYSTEM_INSTRUCTION, user_prompt, temperature=0.2)
-    return parse_json_response(text)
+    result = parse_json_response(text)
+    if not isinstance(result, dict) or type(result.get("significant")) is not bool:
+        raise ModelResponseError("Writer response must include a boolean significance decision")
+    if result["significant"]:
+        fields = ("what_it_is", "business_use_case", "estimated_value", "implementation", "reasoning")
+        if (result.get("confidence") not in {"confirmed", "early-signal", "speculative"}
+                or any(not isinstance(result.get(field), str) or not result[field].strip() for field in fields)):
+            raise ModelResponseError("Significant writer response is missing required fields")
+    return result
 
 
 def build_revision_prompt(item, evidence, profile, draft, feedback):
@@ -116,9 +125,9 @@ def synthesize_item(item, profile=None, retry_delay=4):
 
     try:
         evidence = extract_evidence(item)
-    except (json.JSONDecodeError, KeyError, IndexError) as e:
-        logger.warning("Could not parse evidence for '%s': %s", item.get("title", "")[:60], e)
-        return None
+    except (ModelResponseError, KeyError, IndexError) as e:
+        logger.warning("Could not process evidence for '%s': %s", item.get("title", "")[:60], type(e).__name__)
+        raise
     except requests.RequestException as e:
         logger.warning("Evidence request failed for '%s': %s", item.get("title", "")[:60], e)
         raise
@@ -132,9 +141,9 @@ def synthesize_item(item, profile=None, retry_delay=4):
     except requests.exceptions.HTTPError as e:
         logger.warning("Gemini call failed for '%s': %s", item.get("title", "")[:60], e)
         raise
-    except (json.JSONDecodeError, KeyError, IndexError) as e:
-        logger.warning("Could not parse Gemini response for '%s': %s", item.get("title", "")[:60], e)
-        return None
+    except (ModelResponseError, KeyError, IndexError) as e:
+        logger.warning("Could not process writer response for '%s': %s", item.get("title", "")[:60], type(e).__name__)
+        raise
 
     if not result.get("significant"):
         logger.info("Not significant: %s", item.get("title", "")[:60])
@@ -160,9 +169,9 @@ def synthesize_item(item, profile=None, retry_delay=4):
             return None
         else:
             critique = {"final": critique, "revision_applied": False}
-    except (json.JSONDecodeError, KeyError, IndexError) as e:
-        logger.warning("Could not parse critic response for '%s': %s", item.get("title", "")[:60], e)
-        return None
+    except (ModelResponseError, KeyError, IndexError) as e:
+        logger.warning("Could not process critic response for '%s': %s", item.get("title", "")[:60], type(e).__name__)
+        raise
     except requests.RequestException as e:
         logger.warning("Critic request failed for '%s': %s", item.get("title", "")[:60], e)
         raise

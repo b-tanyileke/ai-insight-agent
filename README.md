@@ -233,6 +233,8 @@ output. `MIN_SCREENING_SCORE` is retained for this legacy evaluation only.
 
 Each run writes `data/processed/collection_health_<timestamp>.json` with the
 per-source fetch status (`ok`, `empty`, or `error`), check time, count, newest
-valid publication date, and error class. GitHub Actions retains health reports
+valid publication date, optional freshness assessment, and error class. The
+unofficial Anthropic feed warns when its newest dated item is over 30 days old;
+this is a signal to inspect the source, not proof it is broken. GitHub Actions retains health reports
 as a downloadable run artifact for 30 days, including failed runs. These are
 per-run observations, not a persisted last-successful-fetch history.

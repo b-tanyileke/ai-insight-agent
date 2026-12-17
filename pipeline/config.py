@@ -15,16 +15,14 @@ SOURCES = [
     # collector will log a warning and skip it rather than crash --
     # just fix the URL here when that happens.
     {
-        # Anthropic doesn't publish an official RSS feed (confirmed
-        # July 2026), so this uses a well-maintained unofficial mirror
-        # that scrapes anthropic.com/news. Verified working. If it ever
-        # goes stale, search "anthropic rss feed unofficial" for a
-        # current replacement when the source-health report shows it is stale.
+        # An unofficial mirror provides article metadata and links back to
+        # Anthropic. Freshness is monitored because mirrors can stop updating.
         "name": "Anthropic News (unofficial mirror)",
         "type": "rss",
         "provider": "claude",
         "business_priority": "high",
-        "url": "https://raw.githubusercontent.com/taobojlen/anthropic-rss-feed/main/anthropic_news_rss.xml",
+        "url": "https://raw.githubusercontent.com/Olshansk/rss-feeds/main/feeds/feed_anthropic_news.xml",
+        "freshness_warning_days": 30,
     },
     {
         "name": "OpenAI News",

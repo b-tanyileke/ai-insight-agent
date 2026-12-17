@@ -9,7 +9,7 @@ import logging
 import re
 
 from pipeline.config import MIN_SUMMARY_LENGTH
-from pipeline.llm_client import call_gemini_raw, parse_json_response
+from pipeline.llm_client import ModelResponseError, call_gemini_raw, parse_json_response
 
 logger = logging.getLogger("evidence")
 
@@ -109,6 +109,15 @@ def extract_evidence(item):
         f"Content:\n{content}"
     )
     result = parse_json_response(call_gemini_raw(EVIDENCE_SYSTEM_INSTRUCTION, prompt, temperature=0.0))
+    # Invalid structure is a processing failure; an explicit empty claims list
+    # is a valid decision that the article has no usable evidence.
+    if (not isinstance(result, dict) or not isinstance(result.get("claims"), list)
+            or not isinstance(result.get("summary"), str)
+            or any(not isinstance(claim, dict)
+                   or not isinstance(claim.get("claim"), str)
+                   or not isinstance(claim.get("excerpt"), str)
+                   for claim in result["claims"])):
+        raise ModelResponseError("Evidence response has an invalid structure")
     evidence = validate_evidence(result, content)
     if not evidence:
         logger.info("No validated evidence extracted: %s", item.get("title", "")[:60])

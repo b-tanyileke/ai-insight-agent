@@ -36,6 +36,25 @@ class ShortlistPipelineTests(unittest.TestCase):
         self.assertIn("https://example.com/one", saved)
         self.assertNotIn("https://example.com/two", saved)
 
+    @patch.object(run_pipeline, "save_seen")
+    @patch.object(run_pipeline, "load_seen", return_value={})
+    @patch.object(run_pipeline, "synthesize_items")
+    @patch.object(run_pipeline, "load_profile")
+    @patch.object(run_pipeline, "run_collection")
+    @patch.object(run_pipeline, "SHADOW_RANKING_ENABLED", False)
+    def test_model_failure_does_not_mark_selected_candidate_seen(self, collect, profile, synthesize, _load, save):
+        # A malformed model response must abort before selected URLs are saved.
+        from pipeline.llm_client import ModelResponseError
+
+        collect.return_value = (None, [
+            {"title": "Proposal assistant", "url": "https://example.com/one", "source": "Example", "summary": "", "business_priority": "high"},
+        ])
+        profile.return_value = client_profiles.load_profile("consulting-firm")
+        synthesize.side_effect = ModelResponseError("invalid output")
+        with self.assertRaises(ModelResponseError):
+            run_pipeline.run()
+        self.assertNotIn("https://example.com/one", save.call_args.args[0])
+
 
 if __name__ == "__main__":
     unittest.main()

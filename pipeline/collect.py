@@ -11,7 +11,7 @@ that happens in the next stage).
 
 import json
 import logging
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 
 from dateutil import parser as dateparser
 
@@ -45,12 +45,22 @@ def newest_publication(items):
     return max(dates).isoformat() if dates else None
 
 
+def source_freshness(newest, checked_at, warning_days):
+    """Assess optional source freshness without treating quiet feeds as errors."""
+    if warning_days is None:
+        return "not_configured"
+    if not newest:
+        return "unknown"
+    return "stale" if checked_at - dateparser.isoparse(newest) > timedelta(days=warning_days) else "recent"
+
+
 def run_collection():
     all_items = []
     source_results = {}
 
     for source in SOURCES:
-        checked_at = datetime.now(timezone.utc).isoformat()
+        check_time = datetime.now(timezone.utc)
+        checked_at = check_time.isoformat()
         try:
             items = collect_source(source)
             source_results[source["name"]] = {
@@ -60,12 +70,19 @@ def run_collection():
                 "newest_published": newest_publication(items),
                 "error": None,
             }
+            result = source_results[source["name"]]
+            result["freshness"] = source_freshness(
+                result["newest_published"], check_time, source.get("freshness_warning_days")
+            )
+            if result["freshness"] == "stale":
+                logger.warning("Source %s may be stale: newest item %s", source["name"], result["newest_published"])
         except Exception as exc:
             # Capture the exception class without leaking request URLs or keys.
             items = []
             source_results[source["name"]] = {
                 "status": "error", "checked_at": checked_at, "count": 0,
                 "newest_published": None, "error": type(exc).__name__,
+                "freshness": "unknown",
             }
             logger.warning("Collection failed for %s: %s", source["name"], type(exc).__name__)
         all_items.extend(items)
@@ -73,8 +90,8 @@ def run_collection():
     # Summary -- makes it obvious at a glance which sources are healthy
     logger.info("--- Collection summary ---")
     for name, result in source_results.items():
-        logger.info("  %s: status=%s count=%d newest=%s error=%s", name,
-                    result["status"], result["count"], result["newest_published"], result["error"])
+        logger.info("  %s: status=%s count=%d newest=%s freshness=%s error=%s", name,
+                    result["status"], result["count"], result["newest_published"], result["freshness"], result["error"])
     logger.info("Total raw items collected: %d", len(all_items))
 
     DATA_DIR.mkdir(parents=True, exist_ok=True)
