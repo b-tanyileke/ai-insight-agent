@@ -118,14 +118,19 @@ GEMINI_API_KEY = os.environ.get("GEMINI_API_KEY")
 # deployment or manual run, for example: CLIENT_PROFILE_ID=b2b-saas.
 CLIENT_PROFILE_ID = os.environ.get("CLIENT_PROFILE_ID", "consulting-firm")
 
-# "gemini-flash-latest" is an alias Google keeps pointed at their current
-# recommended free-tier-eligible Flash model. Override with an env var if
+# "gemini-flash-latest" is a Google-managed alias. Override with an env var if
 # you want a specific model (e.g. during testing, to conserve quota):
 #   export GEMINI_MODEL=gemini-2.5-flash-lite
 # Verify free-tier quota for your key in aistudio.google.com if synthesis
 # calls start failing with 429s.
 GEMINI_MODEL = os.environ.get("GEMINI_MODEL", "gemini-flash-latest")
-GEMINI_API_URL = f"https://generativelanguage.googleapis.com/v1beta/models/{GEMINI_MODEL}:generateContent"
+# Set GEMINI_FALLBACK_MODELS to a comma-separated list, or an empty string to
+# disable fallback. Availability and free-tier limits depend on the project.
+GEMINI_FALLBACK_MODELS = [
+    model.strip() for model in os.environ.get(
+        "GEMINI_FALLBACK_MODELS", "gemini-3.5-flash-lite,gemini-3.1-flash-lite"
+    ).split(",") if model.strip()
+]
 
 # Minimum summary length (characters) for an item to be considered to have
 # enough real content to synthesize an insight from, rather than just a

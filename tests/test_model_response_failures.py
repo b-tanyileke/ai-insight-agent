@@ -28,8 +28,8 @@ class ModelResponseFailureTests(unittest.TestCase):
         with self.assertLogs("llm_client", level="INFO") as logs:
             with self.assertRaises(ModelResponseError):
                 call_gemini_raw("secret instruction", "private article")
-        self.assertIn("finish_reason=MAX_TOKENS", logs.output[0])
-        self.assertIn("model=gemini-example", logs.output[0])
+        self.assertIn("finish_reason=MAX_TOKENS", str(logs.output))
+        self.assertIn("model=gemini-example", str(logs.output))
         self.assertNotIn("sensitive text", str(logs.output))
 
     @patch("pipeline.synthesize.call_gemini_raw", return_value='{"significant": "false"}')
