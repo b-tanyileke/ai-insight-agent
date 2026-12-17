@@ -2,6 +2,7 @@
 
 import json
 import logging
+import re
 import time
 
 import requests
@@ -9,6 +10,10 @@ import requests
 from pipeline.config import GEMINI_API_KEY, GEMINI_API_URL
 
 logger = logging.getLogger("llm_client")
+
+
+class ModelResponseError(ValueError):
+    """A model response could not be safely processed and may be retried later."""
 
 
 def call_gemini_raw(system_instruction, user_prompt, temperature=0.2, timeout=30):
@@ -46,15 +51,38 @@ def call_gemini_raw(system_instruction, user_prompt, temperature=0.2, timeout=30
             delay = 2 ** attempt
             logger.warning("Temporary Gemini request failure; retrying in %d seconds", delay)
             time.sleep(delay)
-    data = resp.json()
-    return data["candidates"][0]["content"]["parts"][0]["text"]
+    try:
+        data = resp.json()
+        candidate = data["candidates"][0]
+        model = data.get("modelVersion")
+        finish = candidate.get("finishReason")
+        # Only log simple metadata, never provider text, prompts, or secrets.
+        safe_model = model if isinstance(model, str) and re.fullmatch(r"[\w.:-]{1,100}", model) else "unknown"
+        safe_finish = finish if isinstance(finish, str) and re.fullmatch(r"[A-Z_]{1,50}", finish) else "unknown"
+        logger.info("Gemini response: model=%s finish_reason=%s", safe_model, safe_finish)
+        if finish is not None and finish != "STOP":
+            raise ModelResponseError(f"Gemini response did not complete normally: {safe_finish}")
+        text = candidate["content"]["parts"][0]["text"]
+        if not isinstance(text, str) or not text.strip():
+            raise ModelResponseError("Gemini response contains no text")
+        return text
+    except (ValueError, KeyError, IndexError, TypeError, AttributeError) as exc:
+        if isinstance(exc, ModelResponseError):
+            raise
+        raise ModelResponseError("Gemini response was missing usable content") from exc
 
 
 def parse_json_response(text):
     """Strips accidental markdown fences and parses JSON."""
-    text = text.strip()
-    if text.startswith("```"):
-        text = text.split("```")[1]
-        if text.startswith("json"):
-            text = text[4:]
-    return json.loads(text.strip())
+    try:
+        text = text.strip()
+        if text.startswith("```"):
+            parts = text.split("```")
+            if len(parts) < 3:
+                raise ModelResponseError("Model returned an incomplete JSON fence")
+            text = parts[1]
+            if text.startswith("json"):
+                text = text[4:]
+        return json.loads(text.strip())
+    except (json.JSONDecodeError, AttributeError, TypeError) as exc:
+        raise ModelResponseError("Model returned invalid JSON") from exc

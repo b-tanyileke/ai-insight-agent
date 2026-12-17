@@ -4,7 +4,7 @@ The critic has one narrow job: determine whether an insight is specific,
 actionable, and supported before the pipeline considers publishing it.
 """
 
-from pipeline.llm_client import call_gemini_raw, parse_json_response
+from pipeline.llm_client import ModelResponseError, call_gemini_raw, parse_json_response
 
 
 CRITIC_SYSTEM_INSTRUCTION = """You are a strict editor for a business AI
@@ -88,4 +88,7 @@ def critique_insight(insight, evidence, profile):
         build_critic_prompt(insight, evidence, profile),
         temperature=0.0,
     )
-    return validate_critique(parse_json_response(raw_response))
+    critique = validate_critique(parse_json_response(raw_response))
+    if critique is None:
+        raise ModelResponseError("Critic response has an invalid structure")
+    return critique
