@@ -42,9 +42,19 @@ python run_pipeline.py
 Optional overrides (see config.py for details):
 ```
 export GEMINI_MODEL=gemini-2.5-flash-lite   # swap models to manage quota
+export GEMINI_FALLBACK_MODELS=gemini-3.5-flash-lite,gemini-3.1-flash-lite
 export TITLE_FILTER_METHOD=llm              # "keyword" (default) | "llm" | "none"
 export MAX_POSTS_PER_CYCLE=3                # default 5
 ```
+
+By default, the pipeline tries `gemini-flash-latest` followed by the two
+fallback models shown above. For quota (429), temporary server errors, timeouts
+or connection errors, it retries each model up to three times before moving to
+the next. If all fail, the error remains visible and the affected article can
+be retried later. Other errors, including invalid credentials, fail immediately.
+Set `GEMINI_FALLBACK_MODELS` to an empty string to disable fallback. Model
+availability and limits depend on your AI Studio project; an alias and a
+backup can resolve to the same underlying model and therefore share limits.
 
 ## GitHub Actions (automated weekly runs)
 

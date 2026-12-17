@@ -7,7 +7,7 @@ import time
 
 import requests
 
-from pipeline.config import GEMINI_API_KEY, GEMINI_API_URL
+from pipeline.config import GEMINI_API_KEY, GEMINI_FALLBACK_MODELS, GEMINI_MODEL
 
 logger = logging.getLogger("llm_client")
 
@@ -29,28 +29,44 @@ def call_gemini_raw(system_instruction, user_prompt, temperature=0.2, timeout=30
         "contents": [{"role": "user", "parts": [{"text": user_prompt}]}],
         "generationConfig": {"temperature": temperature},
     }
-    # Retry transient failures across evidence, drafting, and critique. A final
-    # failure propagates to the run so selected articles remain retryable.
-    for attempt in range(3):
-        try:
-            resp = requests.post(
-                GEMINI_API_URL,
-                headers={"Content-Type": "application/json", "x-goog-api-key": GEMINI_API_KEY},
-                json=body,
-                timeout=timeout,
-            )
-            resp.raise_for_status()
+    # Deduplicate configured IDs, including a primary also listed as a backup.
+    models = list(dict.fromkeys([GEMINI_MODEL, *GEMINI_FALLBACK_MODELS]))
+    for index, model in enumerate(models):
+        if not re.fullmatch(r"[a-zA-Z0-9][a-zA-Z0-9._-]{0,99}", model):
+            raise ValueError("Invalid Gemini model identifier")
+        url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"
+        succeeded = False
+        for attempt in range(3):
+            try:
+                resp = requests.post(
+                    url,
+                    headers={"Content-Type": "application/json", "x-goog-api-key": GEMINI_API_KEY},
+                    json=body,
+                    timeout=timeout,
+                )
+                resp.raise_for_status()
+                succeeded = True
+                break
+            except requests.RequestException as exc:
+                response = getattr(exc, "response", None)
+                retryable = isinstance(exc, (requests.Timeout, requests.ConnectionError)) or (
+                    response is not None and response.status_code in {429, 500, 502, 503, 504}
+                )
+                if not retryable:
+                    raise
+                if attempt == 2:
+                    if index == len(models) - 1:
+                        raise
+                    logger.warning("Gemini model %s unavailable after retries; trying next model", model)
+                    break
+                delay = 2 ** attempt
+                logger.warning("Temporary Gemini request failure for %s; retrying in %d seconds", model, delay)
+                time.sleep(delay)
+        # A successful HTTP response ends the outer loop; an exhausted model
+        # falls through to the next one without hiding the final failure.
+        if succeeded:
+            logger.info("Gemini request succeeded using configured model=%s", model)
             break
-        except requests.RequestException as exc:
-            response = getattr(exc, "response", None)
-            retryable = isinstance(exc, (requests.Timeout, requests.ConnectionError)) or (
-                response is not None and response.status_code in {429, 500, 502, 503, 504}
-            )
-            if not retryable or attempt == 2:
-                raise
-            delay = 2 ** attempt
-            logger.warning("Temporary Gemini request failure; retrying in %d seconds", delay)
-            time.sleep(delay)
     try:
         data = resp.json()
         candidate = data["candidates"][0]
